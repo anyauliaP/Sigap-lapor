@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGAP-LANTAS — Portal Pelaporan Darurat Laka Lantas</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="tactical-header sticky top-0 z-30 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-white/10 border border-white/25 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 3L6 10V22C6 33.4 13.7 43.2 24 46C34.3 43.2 42 33.4 42 22V10L24 3Z" fill="#0F172A" stroke="#F8FAFC" stroke-width="2.2"/>
+            <path d="M24 6.5L9.5 12.2V22C9.5 31.3 15.7 39.5 24 42.1C32.3 39.5 38.5 31.3 38.5 22V12.2L24 6.5Z" fill="#1E3A8A" stroke="#DC2626" stroke-width="1.5"/>
+            <path d="M18 33L21.5 16H26.5L30 33" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 14V33" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3 3"/>
+            <circle cx="24" cy="11.5" r="2.2" fill="#EF4444"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight">SIGAP-LANTAS</h1>
+            <span class="px-2 py-0.5 rounded bg-red-600 text-[10px] font-bold uppercase tracking-wider">PORTAL PELAPOR</span>
+          </div>
+          <p class="text-[11px] text-blue-100/80">Layanan Pelaporan Cepat</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1.5 rounded-lg border border-white/15 text-xs font-mono-num">
+        <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-300"></i>
+        <span id="lapor-clock" class="font-semibold text-white">--:--:-- WIB</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto p-4">
+    <div id="lapor-form-card" class="panel-card overflow-hidden">
+      <div class="panel-header">
+        <span class="uppercase tracking-wide font-extrabold text-xs text-slate-900">
+          FORM LAPORAN KEJADIAN KECELAKAAN
+        </span>
+        <span class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded font-semibold">
+          Terhubung ke Command Center
+        </span>
+      </div>
+
+      <form id="citizen-report-form" class="p-4 sm:p-5 space-y-4 text-xs">
+        <div id="lapor-error" class="hidden bg-rose-50 border border-rose-300 text-rose-800 px-3 py-2 rounded font-semibold">
+          Mohon isi lokasi kejadian dan pastikan koneksi ke server aktif.
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Lokasi Kejadian *</label>
+          <input type="text" id="rep-lokasi" required placeholder="Contoh: Simpang Bundaran Waru / Tol KM 48 arah Surabaya" class="w-full border border-slate-300 rounded-md px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-800" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200 rounded-md p-3">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Jam </label>
+            <input type="number" id="rep-hour" min="0" max="23" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Hari </label>
+            <select id="rep-day" class="w-full border border-slate-300 rounded px-2 py-1.5 bg-white">
+              <option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option>
+              <option value="4">Kamis</option><option value="5">Jumat</option><option value="6">Sabtu</option><option value="7">Minggu</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Bulan</label>
+            <select id="rep-month" class="w-full border border-slate-300 rounded px-2 py-1.5 bg-white">
+              <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
+              <option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option>
+              <option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Kondisi Cuaca *</label>
+            <select id="rep-weather" class="w-full border border-slate-300 rounded-md px-2.5 py-2 bg-white">
+              <option value="Cerah">Cerah</option><option value="Hujan">Hujan</option><option value="Berawan">Berawan</option>
+              <option value="Kabut/Asap">Kabut/Asap</option><option value="Angin Kencang">Angin Kencang</option><option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Pencahayaan Lokasi *</label>
+            <select id="rep-lighting" class="w-full border border-slate-300 rounded-md px-2.5 py-2 bg-white">
+              <option value="Siang Hari">Siang Hari</option><option value="Gelap - Lampu Nyala">Gelap - Lampu Nyala</option>
+              <option value="Gelap - Tanpa Lampu">Gelap - Tanpa Lampu</option><option value="Senja/Fajar">Senja/Fajar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Tipe Jalur Lalu Lintas *</label>
+            <select id="rep-trafficway" class="w-full border border-slate-300 rounded-md px-2.5 py-2 bg-white">
+              <option value="Jalan Terbagi Median">Jalan Terbagi Median</option><option value="Jalan Tidak Terbagi">Jalan Tidak Terbagi</option>
+              <option value="Jalan Satu Arah">Jalan Satu Arah</option><option value="Persimpangan/Simpang">Persimpangan/Simpang</option><option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Kontur / Bentuk Jalan *</label>
+            <select id="rep-alignment" class="w-full border border-slate-300 rounded-md px-2.5 py-2 bg-white">
+              <option value="Lurus & Datar">Lurus &amp; Datar</option><option value="Lurus & Menanjak">Lurus &amp; Menanjak/Turun</option>
+              <option value="Tikungan & Datar">Tikungan &amp; Datar</option><option value="Tikungan & Menanjak">Tikungan &amp; Menanjak/Turun</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Rambu / Kontrol Lalin *</label>
+            <select id="rep-control" class="w-full border border-slate-300 rounded-md px-2.5 py-2 bg-white">
+              <option value="Lampu Lalu Lintas">Lampu Lalu Lintas</option><option value="Rambu Berhenti/Prioritas">Rambu Berhenti/Prioritas</option>
+              <option value="Tidak Ada Kontrol">Tidak Ada Kontrol</option><option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Kondisi Permukaan Jalan *</label>
+            <select id="rep-defect" class="w-full border border-slate-300 rounded-md px-2.5 py-2 bg-white">
+              <option value="Tidak Ada Cacat">Tidak Ada Cacat</option><option value="Jalan Berlubang/Rusak">Jalan Berlubang/Rusak</option>
+              <option value="Permukaan Licin/Basah">Permukaan Licin/Basah</option><option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Apakah Terjadi di Persimpangan? *</label>
+            <select id="rep-intersection" class="w-full border border-slate-300 rounded-md px-2.5 py-2 bg-white">
+              <option value="1">Ya, di area persimpangan</option>
+              <option value="0">Tidak, di ruas jalan lurus / tol</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit-lapor" class="w-full py-3 rounded-md bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-sm">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Kirim Laporan ke Command Center</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Kartu Konfirmasi + Estimasi Waktu Penanganan -->
+    <div id="lapor-success-card" class="hidden panel-card p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+      </div>
+      <div>
+        <h2 class="text-base font-extrabold text-slate-900">Laporan Berhasil Diterima!</h2>
+        <p class="text-xs text-slate-600 mt-1">
+          Kode Laporan Anda: <strong id="success-ticket-id" class="font-mono-num text-blue-900">#INC-0000</strong>
+        </p>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-md mx-auto space-y-1">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-800">Estimasi Waktu Penanganan</div>
+        <div id="success-eta-minutes" class="text-2xl font-extrabold text-blue-950 font-mono-num">± 10–15 menit</div>
+        <p id="success-eta-note" class="text-xs text-slate-700">Petugas Command Center sedang memproses pengiriman unit ke lokasi.</p>
+      </div>
+
+      <button id="btn-lapor-again" class="px-5 py-2.5 rounded-md bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold transition">
+        Kirim Laporan Lainnya
+      </button>
+    </div>
+  </main>
+
+  <script>
+
+    const OPERATOR_API_URL = "https://sigap-lantas.vercel.app";
+
+    function fillRealtimeFields() {
+      const now = new Date();
+      document.getElementById("rep-hour").value = now.getHours();
+      document.getElementById("rep-day").value = String(now.getDay() === 0 ? 7 : now.getDay());
+      document.getElementById("rep-month").value = String(now.getMonth() + 1);
+    }
+
+    function updateLaporClock() {
+      document.getElementById("lapor-clock").textContent =
+        new Date().toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
+    }
+    setInterval(updateLaporClock, 1000);
+    updateLaporClock();
+    fillRealtimeFields();
+    lucide.createIcons();
+
+    document.getElementById("citizen-report-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const lokasi = document.getElementById("rep-lokasi").value.trim();
+      const errBox = document.getElementById("lapor-error");
+      if (!lokasi) {
+        errBox.textContent = "Mohon isi lokasi kejadian terlebih dahulu.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+
+      const btn = document.getElementById("btn-submit-lapor");
+      btn.disabled = true;
+
+      const payload = {
+        lokasi,
+        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }),
+        hour: Number(document.getElementById("rep-hour").value) || 0,
+        day: Number(document.getElementById("rep-day").value),
+        month: Number(document.getElementById("rep-month").value),
+        weather: document.getElementById("rep-weather").value,
+        lighting: document.getElementById("rep-lighting").value,
+        trafficway: document.getElementById("rep-trafficway").value,
+        alignment: document.getElementById("rep-alignment").value,
+        control: document.getElementById("rep-control").value,
+        defect: document.getElementById("rep-defect").value,
+        intersection: Number(document.getElementById("rep-intersection").value)
+      };
+
+      try {
+        const res = await fetch(`${OPERATOR_API_URL}/api/incidents`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Gagal mengirim ke server");
+        const created = await res.json();
+        document.getElementById("success-ticket-id").textContent = `#${created.id}`;
+        document.getElementById("success-eta-minutes").textContent = `± ${created.etaMinutes || "10–15 menit"}`;
+        document.getElementById("success-eta-note").textContent = created.etaText || "Petugas sedang memproses pengiriman unit ke lokasi.";
+        document.getElementById("lapor-form-card").classList.add("hidden");
+        document.getElementById("lapor-success-card").classList.remove("hidden");
+      } catch (err) {
+        errBox.textContent = "Gagal terhubung ke server Command Center. Periksa OPERATOR_API_URL di kode.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-lapor-again").addEventListener("click", () => {
+      document.getElementById("citizen-report-form").reset();
+      fillRealtimeFields();
+      document.getElementById("lapor-success-card").classList.add("hidden");
+      document.getElementById("lapor-form-card").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
