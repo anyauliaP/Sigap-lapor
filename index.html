@@ -30,7 +30,7 @@
             <h1 class="text-base font-extrabold tracking-tight">SIGAP-LANTAS</h1>
             <span class="px-2 py-0.5 rounded bg-red-600 text-[10px] font-bold uppercase tracking-wider">PORTAL PELAPOR</span>
           </div>
-          <p class="text-[11px] text-blue-100/80">Layanan Pelaporan Cepat</p>
+          <p class="text-[11px] text-blue-100/80">Layanan Pelaporan Cepat </p>
         </div>
       </div>
 
@@ -64,24 +64,16 @@
 
         <div class="grid grid-cols-3 gap-2.5 bg-slate-50 border border-slate-200 rounded-md p-3">
           <div>
-            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Jam </label>
-            <input type="number" id="rep-hour" min="0" max="23" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white font-mono-num" />
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Jam </label>
+            <div id="auto-jam" class="text-xs font-bold text-slate-900 font-mono-num">--:-- WIB</div>
           </div>
           <div>
-            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Hari </label>
-            <select id="rep-day" class="w-full border border-slate-300 rounded px-2 py-1.5 bg-white">
-              <option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option>
-              <option value="4">Kamis</option><option value="5">Jumat</option><option value="6">Sabtu</option><option value="7">Minggu</option>
-            </select>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">tanggal</label>
+            <div id="auto-tanggal" class="text-xs font-bold text-slate-900 font-mono-num">--</div>
           </div>
           <div>
-            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Bulan</label>
-            <select id="rep-month" class="w-full border border-slate-300 rounded px-2 py-1.5 bg-white">
-              <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
-              <option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option>
-              <option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option>
-              <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
-            </select>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Bulan </label>
+            <div id="auto-bulan" class="text-xs font-bold text-slate-900">---</div>
           </div>
         </div>
 
@@ -172,20 +164,22 @@
 
     const OPERATOR_API_URL = "https://sigap-lantas.vercel.app";
 
-    function fillRealtimeFields() {
+    const NAMA_BULAN = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    function updateRealtimeDisplay() {
       const now = new Date();
-      document.getElementById("rep-hour").value = now.getHours();
-      document.getElementById("rep-day").value = String(now.getDay() === 0 ? 7 : now.getDay());
-      document.getElementById("rep-month").value = String(now.getMonth() + 1);
+      const jamStr = now.toLocaleTimeString("id-ID", { hour12: false });
+      document.getElementById("lapor-clock").textContent = jamStr + " WIB";
+      document.getElementById("auto-jam").textContent = jamStr.slice(0, 5) + " WIB";
+      document.getElementById("auto-tanggal").textContent = String(now.getDate()).padStart(2, "0");
+      document.getElementById("auto-bulan").textContent = `${NAMA_BULAN[now.getMonth()]} ${now.getFullYear()}`;
     }
 
-    function updateLaporClock() {
-      document.getElementById("lapor-clock").textContent =
-        new Date().toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
-    }
-    setInterval(updateLaporClock, 1000);
-    updateLaporClock();
-    fillRealtimeFields();
+    setInterval(updateRealtimeDisplay, 1000);
+    updateRealtimeDisplay();
     lucide.createIcons();
 
     document.getElementById("citizen-report-form").addEventListener("submit", async (e) => {
@@ -202,12 +196,14 @@
       const btn = document.getElementById("btn-submit-lapor");
       btn.disabled = true;
 
+      const now = new Date();
       const payload = {
         lokasi,
-        waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }),
-        hour: Number(document.getElementById("rep-hour").value) || 0,
-        day: Number(document.getElementById("rep-day").value),
-        month: Number(document.getElementById("rep-month").value),
+        waktu: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }),
+        tanggal: `${now.getDate()} ${NAMA_BULAN[now.getMonth()]} ${now.getFullYear()}`,
+        hour: now.getHours(),
+        day: now.getDay() === 0 ? 7 : now.getDay(),
+        month: now.getMonth() + 1,
         weather: document.getElementById("rep-weather").value,
         lighting: document.getElementById("rep-lighting").value,
         trafficway: document.getElementById("rep-trafficway").value,
@@ -240,7 +236,7 @@
 
     document.getElementById("btn-lapor-again").addEventListener("click", () => {
       document.getElementById("citizen-report-form").reset();
-      fillRealtimeFields();
+      updateRealtimeDisplay();
       document.getElementById("lapor-success-card").classList.add("hidden");
       document.getElementById("lapor-form-card").classList.remove("hidden");
     });
